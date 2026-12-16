@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stakeholder management on a GitHub board</title>
+<style>
+  :root {
+    --bg: #faf8f5; --ink: #1f1d1a; --muted: #6b665e; --line: #e4dfd6;
+    --card: #ffffff; --accent: #2f5d50; --accent-soft: #e3eee9; --warn: #a4471f;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; background: var(--bg); color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+  .deck { height: 100%; position: relative; overflow: hidden; }
+  section { position: absolute; inset: 0; padding: 6vh 8vw 9vh; display: none; flex-direction: column; justify-content: center; }
+  section.active { display: flex; }
+  h1 { font-size: clamp(2rem, 5vw, 3.6rem); line-height: 1.1; margin: 0 0 .4em; letter-spacing: -0.02em; }
+  h2 { font-size: clamp(1.5rem, 3.2vw, 2.4rem); line-height: 1.15; margin: 0 0 .6em; letter-spacing: -0.01em; }
+  p, li { font-size: clamp(1rem, 1.8vw, 1.35rem); line-height: 1.5; max-width: 62ch; }
+  .sub { color: var(--muted); font-size: clamp(1rem, 2vw, 1.4rem); max-width: 50ch; }
+  .tag { font-size: .85rem; color: var(--accent); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 1rem; font-weight: 600; }
+  ul { padding-left: 1.2em; margin: 0; }
+  li { margin-bottom: .45em; }
+  .grid { display: grid; gap: 1rem; }
+  .cols3 { grid-template-columns: repeat(3, 1fr); }
+  .cols2 { grid-template-columns: repeat(2, 1fr); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1.2rem; }
+  .card b { display: block; font-size: 2.2rem; letter-spacing: -0.02em; color: var(--accent); }
+  .card span { color: var(--muted); font-size: .95rem; }
+  table { border-collapse: collapse; width: 100%; font-size: clamp(.8rem, 1.5vw, 1.05rem); background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  th, td { padding: .5em .7em; text-align: left; border-bottom: 1px solid var(--line); }
+  th { background: #f1ede6; font-weight: 600; }
+  tr:last-child td { border-bottom: 0; }
+  td.c, th.c { text-align: center; font-variant-numeric: tabular-nums; }
+  .A { color: var(--accent); font-weight: 700; }
+  .R { font-weight: 700; }
+  .muted { color: var(--muted); }
+  .map { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: .6rem; margin-top: .4rem; }
+  .q { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: .8rem 1rem; }
+  .q.hot { background: var(--accent-soft); border-color: #c4d9d0; }
+  .q h3 { margin: 0 0 .3rem; font-size: 1.05rem; }
+  .q p { margin: 0; font-size: .95rem; max-width: none; }
+  .axis { font-size: .85rem; color: var(--muted); margin: .3rem 0; }
+  .note { border-left: 3px solid var(--warn); padding-left: 1rem; color: var(--ink); }
+  .nav { position: fixed; bottom: 2.2vh; left: 8vw; right: 8vw; display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: .85rem; }
+  .bar { height: 3px; background: var(--line); flex: 1; margin: 0 1rem; border-radius: 2px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--accent); width: 0; transition: width .2s ease-out; }
+  button { font: inherit; background: none; border: 1px solid var(--line); color: var(--ink); border-radius: 8px; padding: .3rem .7rem; cursor: pointer; }
+  button:hover { background: var(--card); }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  @media (max-width: 720px) { .cols3, .cols2 { grid-template-columns: 1fr; } section { padding: 4vh 6vw 10vh; overflow-y: auto; justify-content: flex-start; } }
+  @media print { section { display: flex !important; position: relative; page-break-after: always; min-height: 100vh; } .nav { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .bar i { transition: none; } }
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+<section class="active">
+  <div class="tag">Stakeholder management &middot; Scenario B (AI decision support for HR)</div>
+  <h1>A GitHub board that is the stakeholder register</h1>
+  <p class="sub">What I built, how I read it, and what I still need to check. Written with AI assistance; the judgments and open questions are marked.</p>
+  <p class="muted" style="margin-top:2rem">Pablo &middot; week 3 &middot; December 2026</p>
+</section>
+
+<section>
+  <div class="tag">The idea</div>
+  <h2>Each issue is a stakeholder, an action, a decision or a conflict</h2>
+  <ul>
+    <li>Fields like Power, Interest and Attitude describe <b>people</b>, so the items on the board are people, not workshop tasks.</li>
+    <li>A board grouped by quadrant becomes the power-interest map.</li>
+    <li>Decisions and conflicts are issues too, so the record stays in one place.</li>
+    <li>Everything is a hypothesis until someone real confirms it.</li>
+  </ul>
+</section>
+
+<section>
+  <div class="tag">What is on the board</div>
+  <h2>25 items, each with a label</h2>
+  <div class="grid cols3">
+    <div class="card"><b>13</b><span>stakeholders (#1 to 13)</span></div>
+    <div class="card"><b>6</b><span>engagement actions (#14 to 19)</span></div>
+    <div class="card"><b>3</b><span>proposed decisions (#20 to 22)</span></div>
+    <div class="card"><b>3</b><span>conflicts (#25 to 27)</span></div>
+    <div class="card"><b>9</b><span>deliverables for the RACI (label)</span></div>
+    <div class="card"><b>4</b><span>text fields for the conflict table</span></div>
+  </div>
+  <p class="muted" style="margin-top:1rem">Fields: Power, Interest, Attitude, Confidence, Quadrant, Stakeholder type, Owner role, Next engagement step, Next contact.</p>
+</section>
+
+<section>
+  <div class="tag">Power-interest map</div>
+  <h2>Where the 13 stakeholders sit</h2>
+  <div class="axis">Rows: power (high above, lower below) &middot; Columns: interest (high on the left)</div>
+  <div class="map">
+    <div class="q hot"><h3>Manage closely (3)</h3><p>HR Director (sponsor), Legal counsel, Union / employee representative</p></div>
+    <div class="q"><h3>Keep satisfied (4)</h3><p>Finance partner, Data protection officer, Security lead, Regulator</p></div>
+    <div class="q"><h3>Keep informed (4)</h3><p>ML lead, Recruiters, HR business partners, Employees assessed by the system</p></div>
+    <div class="q"><h3>Monitor (2)</h3><p>Job applicants, Integration owners</p></div>
+  </div>
+  <p class="muted" style="margin-top:.8rem">Judgment call: the union is "Manage closely" although its power is Medium, because of its legitimacy (salience).</p>
+</section>
+
+<section>
+  <div class="tag">Attitudes and confidence</div>
+  <h2>Who supports, who doubts, who we do not know</h2>
+  <div class="grid cols2">
+    <div class="card"><b>3 + 3</b><span>Supportive (HR Director, ML lead, Recruiters) and Neutral (Finance, HR partners, Integration owners)</span></div>
+    <div class="card"><b>3 + 4</b><span>Skeptical (Legal, Union, Employees) and Unknown (DPO, Security, Applicants, Regulator)</span></div>
+  </div>
+  <p class="note" style="margin-top:1.2rem">Confidence is Low for 11 of 13. Only Legal and the union are Medium, because the scenario mentions them. The ratings are my hypotheses, not interview results. Role-play does not count as evidence.</p>
+</section>
+
+<section>
+  <div class="tag">Engagement</div>
+  <h2>Six actions, each tied to stakeholders and a concern</h2>
+  <ul>
+    <li>Listening session with union and employee representatives, before the pilot (#14)</li>
+    <li>Legal decision workshop: data categories, DPIA, audit logs, explainability (#15)</li>
+    <li>Replace simulated stakeholder statements with real interviews (#16)</li>
+    <li>Finance memo on accuracy limits and the review process (#17)</li>
+    <li>Pilot user demo and feedback loop (#18)</li>
+    <li>Check whether regulator involvement is actually required (#19)</li>
+  </ul>
+</section>
+
+<section>
+  <div class="tag">RACI matrix</div>
+  <h2>Eight deliverables, one Accountable each</h2>
+  <table>
+    <tr><th>Deliverable</th><th class="c">HR Dir.</th><th class="c">ML</th><th class="c">Legal</th><th class="c">DPO</th><th class="c">Sec.</th><th class="c">Fin.</th><th class="c">Recr.</th></tr>
+    <tr><td>#14 Union listening session</td><td class="c A">A/R</td><td class="c">C</td><td class="c">C</td><td class="c">I</td><td class="c"></td><td class="c"></td><td class="c">I</td></tr>
+    <tr><td>#15 Legal decision workshop</td><td class="c">I</td><td class="c">C</td><td class="c A">A</td><td class="c R">R</td><td class="c">C</td><td class="c"></td><td class="c"></td></tr>
+    <tr><td>#17 Finance memo</td><td class="c">I</td><td class="c A">A/R</td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c">C</td><td class="c"></td></tr>
+    <tr><td>#18 Pilot demo and feedback</td><td class="c A">A</td><td class="c R">R</td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c">C</td></tr>
+    <tr><td>#19 Regulator check</td><td class="c">I</td><td class="c"></td><td class="c A">A/R</td><td class="c">C</td><td class="c"></td><td class="c"></td><td class="c"></td></tr>
+    <tr><td>#20 Decision: pilot data scope</td><td class="c A">A</td><td class="c R">R</td><td class="c">C</td><td class="c">C</td><td class="c">C</td><td class="c"></td><td class="c">I</td></tr>
+    <tr><td>#21 Decision: human oversight</td><td class="c A">A</td><td class="c R">R</td><td class="c">C</td><td class="c">C</td><td class="c"></td><td class="c"></td><td class="c">C</td></tr>
+    <tr><td>#22 Decision: explainable vs accurate</td><td class="c">I</td><td class="c A">A/R</td><td class="c">C</td><td class="c">I</td><td class="c"></td><td class="c">I</td><td class="c">C</td></tr>
+  </table>
+  <p class="muted" style="margin-top:.8rem">Rules used: exactly one A per row, at least one R, C only where input can change the outcome. Blank means not involved.</p>
+</section>
+
+<section>
+  <div class="tag">Reading two rows</div>
+  <h2>Why ownership differs between #21 and #22</h2>
+  <div class="grid cols2">
+    <div class="card"><h3 style="margin-top:0">#21 Human oversight</h3>
+      <p>The HR Director is accountable: how much the system decides is a decision about how people are treated. The ML lead is responsible, designing the human-in-the-loop workflow. Legal, the DPO and recruiters are consulted.</p></div>
+    <div class="card"><h3 style="margin-top:0">#22 Explainable vs accurate</h3>
+      <p>The ML lead is accountable and responsible: they hold the evaluation evidence. Legal and recruiters are consulted. Weak point: this is partly a business trade-off, so the A could move to the HR Director.</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="tag">Conflicts (Part 8)</div>
+  <h2>Three top conflicts, linked to their decisions</h2>
+  <table>
+    <tr><th>Conflict</th><th>Stakeholders</th><th>Underlying concerns</th><th>Evidence needed</th><th>Trade-off</th></tr>
+    <tr><td>#25 Speed vs compliance</td><td>Sponsor, Legal</td><td>Market timing vs legal exposure</td><td>Data-flow diagram, DPIA, audit approach</td><td>Pilot with approved data only</td></tr>
+    <tr><td>#26 Automation vs oversight</td><td>HR, union reps</td><td>Efficiency vs employee rights</td><td>Human-in-the-loop workflow</td><td>AI recommends, humans decide</td></tr>
+    <tr><td>#27 Accuracy vs explainability</td><td>ML, business users</td><td>Performance vs trust</td><td>Evaluation report and examples</td><td>Explainable baseline for the pilot</td></tr>
+  </table>
+  <p class="note" style="margin-top:1rem">Honest note: these three come from the handout's example. They fit the board, but I still need to check that they are the top three for this scenario.</p>
+</section>
+
+<section>
+  <div class="tag">Next and open questions</div>
+  <h2>What is not done yet</h2>
+  <ul>
+    <li><b>Briefing (Part 9):</b> template ready in <code>docs/briefing.md</code>, audience still to choose.</li>
+    <li><b>Rehearsal and peer feedback (Part 10):</b> to run after the first draft.</li>
+    <li><b>Evidence:</b> replace simulated statements with real interviews (#16).</li>
+    <li><b>Open:</b> should the ML lead really own #22? Are the DPO and the union missing from the RACI columns?</li>
+    <li><b>AI collaboration:</b> AI built the board and drafted the ratings. I review them, challenge them and decide.</li>
+  </ul>
+</section>
+
+</div>
+
+<div class="nav">
+  <button id="prev" aria-label="Previous slide">&larr;</button>
+  <div class="bar"><i id="bar"></i></div>
+  <span id="count">1 / 10</span>
+  <button id="next" aria-label="Next slide" style="margin-left:1rem">&rarr;</button>
+</div>
+
+<script>
+  const slides = [...document.querySelectorAll('section')];
+  let i = 0;
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle('active', k === i));
+    document.getElementById('count').textContent = (i + 1) + ' / ' + slides.length;
+    document.getElementById('bar').style.width = ((i + 1) / slides.length * 100) + '%';
+    history.replaceState(null, '', '#' + (i + 1));
+  }
+  document.getElementById('prev').onclick = () => show(i - 1);
+  document.getElementById('next').onclick = () => show(i + 1);
+  document.addEventListener('keydown', e => {
+    if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); show(i + 1); }
+    if (['ArrowLeft', 'PageUp'].includes(e.key)) show(i - 1);
+    if (e.key === 'Home') show(0);
+    if (e.key === 'End') show(slides.length - 1);
+  });
+  show((parseInt(location.hash.slice(1)) || 1) - 1);
+</script>
+</body>
+</html>
